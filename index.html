@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#FFF8EE">
+<title>Horário Intermarché · Fernanda</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Quicksand:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8EE;
+    --steel:#c7ccd3;
+    --card:#FFFDF7;
+    --card-line:#e7e1d0;
+    --ink:#2B2640;
+    --ink-dim:#7c7690;
+    --blue:#4FA9E0;
+    --orange:#FF8A3D;
+    --pink:#FF3D7F;
+    --teal:#14B8A6;
+    --purple:#8B5CF6;
+    --yellow:#FFD23F;
+    --radius:18px;
+    --hand:'Kalam',cursive;
+    --body:'Quicksand',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;font-family:var(--body);color:var(--ink);}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #fff 0%, transparent 45%),
+      linear-gradient(160deg, var(--steel) 0%, #e4e7ea 45%, var(--steel) 100%);
+    background-attachment:fixed;
+    overscroll-behavior-y:contain;
+  }
+  button{font-family:inherit;}
+  input,select{font-family:inherit;}
+
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+  /* ---------- HEADER ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:20;
+    padding:16px 16px 10px;
+    background:linear-gradient(180deg, rgba(228,231,234,.97), rgba(228,231,234,.85) 70%, transparent);
+    backdrop-filter:blur(2px);
+  }
+  .brand-row{display:flex;align-items:center;gap:12px;}
+  .logo-mark{
+    width:46px;height:46px;border-radius:14px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--orange), var(--pink));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(255,61,127,.35), inset 0 1px 1px rgba(255,255,255,.4);
+    transform:rotate(-4deg);
+  }
+  .logo-mark svg{width:24px;height:24px;}
+  .brand-text .name{font-family:var(--hand);font-weight:700;font-size:22px;line-height:1;color:var(--ink);}
+  .brand-text .sub{font-family:var(--body);font-weight:600;font-size:12px;color:var(--ink-dim);margin-top:3px;}
+
+  /* ---------- MAIN ---------- */
+  main{flex:1;padding:10px 14px 96px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .18s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- INDEX CARD (semana atual) ---------- */
+  .card-wrap{position:relative;margin:14px 2px 0;}
+  .magnet-star{
+    position:absolute;top:-14px;right:10px;z-index:5;
+    width:34px;height:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));
+    animation:wiggle 6s ease-in-out infinite;
+  }
+  @keyframes wiggle{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+  .index-card{
+    background:var(--card);
+    border-radius:6px;
+    box-shadow:0 10px 24px rgba(43,38,64,.18), 0 2px 6px rgba(43,38,64,.10);
+    padding:20px 16px 14px;
+    position:relative;
+    background-image:repeating-linear-gradient(transparent 0 38px, var(--card-line) 38px 39px);
+    background-position:0 64px;
+  }
+  .index-card::before{
+    content:'';position:absolute;left:34px;top:0;bottom:0;width:1.5px;background:#f3b8c7;opacity:.55;
+  }
+  .month-badge{
+    display:inline-block;font-family:var(--hand);font-weight:700;font-size:15px;color:var(--purple);
+    border:2.5px solid var(--purple);border-radius:50%;padding:6px 4px;
+    width:58px;height:58px;display:flex;align-items:center;justify-content:center;text-align:center;
+    transform:rotate(-8deg);position:absolute;top:-16px;left:-10px;background:var(--card);
+    box-shadow:0 3px 6px rgba(0,0,0,.12);
+    line-height:1.05;
+  }
+  .card-title{font-family:var(--hand);font-weight:700;font-size:26px;text-align:center;margin:2px 0 14px 30px;color:var(--ink);}
+
+  .day-row{
+    display:grid;grid-template-columns:78px 1fr;gap:10px;
+    padding:9px 0 9px 34px;position:relative;cursor:pointer;
+  }
+  .day-row:active{background:rgba(255,210,63,.15);}
+  .day-info{display:flex;flex-direction:column;line-height:1.15;}
+  .day-name{font-family:var(--hand);font-weight:700;font-size:15px;color:var(--blue);text-transform:uppercase;}
+  .day-date{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--orange);margin-top:1px;}
+  .day-content{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:24px;}
+  .folga-tag{
+    font-family:var(--hand);font-weight:700;font-size:16px;color:var(--teal);letter-spacing:1px;
+  }
+  .time-chip{
+    font-family:var(--mono);font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:20px;color:#fff;
+  }
+  .time-chip.c0{background:var(--pink);}
+  .time-chip.c1{background:var(--teal);}
+  .time-chip.c2{background:var(--purple);}
+  .time-chip.c3{background:var(--orange);}
+  .day-empty{font-family:var(--body);font-size:12.5px;color:#c9c2d6;font-style:italic;}
+
+  .card-actions{display:flex;gap:8px;margin-top:16px;padding:0 4px;}
+  .icon-btn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--card);border:2px dashed var(--card-line);border-radius:12px;padding:10px;
+    font-family:var(--body);font-weight:700;font-size:12.5px;color:var(--ink-dim);cursor:pointer;
+  }
+  .icon-btn.primary{
+    background:linear-gradient(135deg, var(--pink), var(--purple));border:none;color:#fff;
+    box-shadow:0 4px 10px rgba(139,92,246,.35);
+  }
+
+  .empty-state{text-align:center;padding:60px 24px;color:var(--ink-dim);}
+  .empty-state .icon{font-size:38px;margin-bottom:10px;}
+  .empty-state .t{font-family:var(--hand);font-weight:700;font-size:20px;color:var(--ink);margin-bottom:6px;}
+  .empty-state .d{font-size:13.5px;line-height:1.5;max-width:260px;margin:0 auto;}
+
+  /* ---------- HISTÓRICO ---------- */
+  .section-label{
+    font-family:var(--hand);font-weight:700;font-size:14px;color:var(--ink-dim);
+    margin:16px 4px 8px;display:flex;align-items:center;gap:8px;
+  }
+  .week-summary{
+    background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;
+    box-shadow:0 3px 8px rgba(43,38,64,.08);cursor:pointer;display:flex;align-items:center;gap:12px;
+  }
+  .week-summary:active{background:#fff3f7;}
+  .week-summary .mini-badge{
+    width:40px;height:40px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--yellow), var(--orange));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--hand);font-weight:700;font-size:12px;
+    text-align:center;line-height:1.1;
+  }
+  .week-summary .info{flex:1;}
+  .week-summary .info .t{font-family:var(--body);font-weight:700;font-size:14px;}
+  .week-summary .info .d{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-top:2px;}
+  .week-del{color:#e0aebb;padding:4px;}
+
+  /* ---------- FORM / EDITOR (nova semana) ---------- */
+  .form-header{display:flex;align-items:center;gap:10px;margin:10px 0 16px;}
+  .back-btn{
+    width:36px;height:36px;border-radius:12px;background:var(--card);border:none;
+    display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;flex-shrink:0;
+    box-shadow:0 2px 6px rgba(43,38,64,.12);
+  }
+  .form-title{font-family:var(--hand);font-weight:700;font-size:22px;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-family:var(--body);font-weight:700;font-size:11.5px;color:var(--ink-dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+  .field input[type=text], .field input[type=date]{
+    width:100%;background:var(--card);border:2px solid var(--card-line);border-radius:12px;
+    padding:11px 13px;font-size:14.5px;color:var(--ink);font-family:var(--body);font-weight:600;
+  }
+  .field input:focus{outline:none;border-color:var(--purple);}
+
+  .btn-primary{
+    width:100%;background:linear-gradient(135deg, var(--pink), var(--purple));color:#fff;border:none;
+    padding:14px;border-radius:14px;font-family:var(--hand);font-weight:700;font-size:17px;cursor:pointer;
+    box-shadow:0 6px 14px rgba(139,92,246,.35);margin-top:6px;
+  }
+  .btn-secondary{
+    width:100%;background:var(--card);color:var(--ink-dim);border:2px solid var(--card-line);
+    padding:12px;border-radius:14px;font-family:var(--body);font-weight:700;font-size:13px;cursor:pointer;margin-top:8px;
+  }
+
+  /* ---------- EDITAR DIA (modal) ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(43,38,64,.55);z-index:150;display:none;align-items:flex-end;justify-content:center;}
+  .modal-backdrop.active{display:flex;}
+  .modal-sheet{
+    width:100%;max-width:520px;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+    max-height:85vh;overflow-y:auto;
+  }
+  .modal-sheet h3{font-family:var(--hand);font-weight:700;font-size:22px;margin:0 0 4px;}
+  .modal-sheet .sub{font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-bottom:16px;}
+
+  .folga-toggle{display:flex;gap:8px;margin-bottom:16px;}
+  .folga-toggle button{
+    flex:1;padding:12px;border-radius:12px;border:2px solid var(--card-line);background:var(--card);
+    font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink-dim);cursor:pointer;
+  }
+  .folga-toggle button.active-work{background:var(--pink);border-color:var(--pink);color:#fff;}
+  .folga-toggle button.active-folga{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+  .time-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+  .time-row{display:flex;align-items:center;gap:8px;}
+  .time-row input[type=time]{
+    flex:1;background:var(--card);border:2px solid var(--card-line);border-radius:12px;padding:10px 12px;
+    font-family:var(--mono);font-weight:700;font-size:15px;color:var(--ink);
+  }
+  .time-row input:focus{outline:none;border-color:var(--purple);}
+  .time-row .rm{
+    width:34px;height:34px;border-radius:10px;background:#fde8ee;color:var(--pink);border:none;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;font-size:16px;
+  }
+  .add-time-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    border:2px dashed var(--card-line);border-radius:12px;padding:10px;color:var(--purple);
+    font-family:var(--body);font-weight:700;font-size:13px;cursor:pointer;background:transparent;width:100%;
+  }
+
+  /* ---------- NAV ---------- */
+  nav.bottombar{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;
+    background:var(--card);border-radius:20px 20px 0 0;display:flex;z-index:20;
+    box-shadow:0 -4px 16px rgba(43,38,64,.15);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav.bottombar button{
+    flex:1;background:none;border:none;color:var(--ink-dim);padding:10px 0 8px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;
+    font-family:var(--body);font-weight:700;
+  }
+  nav.bottombar button.active{color:var(--pink);}
+  nav.bottombar button svg{width:20px;height:20px;}
+  .fab-slot{position:relative;}
+  .fab{
+    position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+    width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg, var(--orange), var(--pink));
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    box-shadow:0 6px 14px rgba(255,61,127,.4);border:3px solid var(--bg);
+    transform:translateX(-50%) rotate(-6deg);
+  }
+
+  .toast{
+    position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:20px;font-size:13px;
+    font-family:var(--body);font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2l1.9 5.8H20l-4.9 3.6 1.9 5.9-4.9-3.6-4.9 3.6 1.9-5.9L4.1 7.8h6.1z" fill="#fff" stroke="none"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="name">Horário Intermarché</div>
+        <div class="sub">Fernanda · Mangualde</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== VIEW: SEMANA ATUAL ===== -->
+    <section class="view active" id="view-semana">
+      <div id="semanaContent"></div>
+    </section>
+
+    <!-- ===== VIEW: HISTÓRICO ===== -->
+    <section class="view" id="view-historico">
+      <div class="section-label">✨ Semanas guardadas</div>
+      <div id="historicoList"></div>
+    </section>
+
+    <!-- ===== VIEW: NOVA SEMANA ===== -->
+    <section class="view" id="view-form">
+      <div class="form-header">
+        <button class="back-btn" data-nav="semana">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="form-title">Nova semana</div>
+      </div>
+
+      <div class="field">
+        <label>Mês</label>
+        <input type="text" id="fMes" placeholder="Ex: Agosto">
+      </div>
+
+      <div class="field">
+        <label>Data de início (Segunda-feira)</label>
+        <input type="date" id="fDataInicio">
+      </div>
+
+      <button class="btn-primary" id="criarSemanaBtn">Criar semana</button>
+      <button class="btn-secondary" id="copiarSemanaBtn">Copiar horários da semana anterior</button>
+    </section>
+
+  </main>
+
+  <nav class="bottombar">
+    <button class="active" data-nav="semana">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+      Semana
+    </button>
+    <div class="fab-slot">
+      <div class="fab" id="fabAdd">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <button style="opacity:0;pointer-events:none">·</button>
+    </div>
+    <button data-nav="historico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+      Histórico
+    </button>
+  </nav>
+
+</div>
+
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal-sheet">
+    <h3 id="modalDayTitle">Segunda-feira</h3>
+    <div class="sub" id="modalDayDate">17/08</div>
+    <div class="folga-toggle">
+      <button type="button" id="setWorkBtn">💼 Trabalho</button>
+      <button type="button" id="setFolgaBtn">🌴 Folga</button>
+    </div>
+    <div id="timesSection">
+      <div class="time-list" id="timeList"></div>
+      <button type="button" class="add-time-btn" id="addTimeBtn">+ Adicionar horário</button>
+    </div>
+    <button class="btn-primary" id="saveDayBtn">Guardar</button>
+    <button class="btn-secondary" id="closeDayBtn">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "intermarche_weeks_v1";
+  const DAY_NAMES = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+
+  let state = {
+    weeks: [],
+    currentWeekId: null,
+    editingDayIndex: null,
+    editingFolga: false,
+    editingTimes: []
+  };
+
+  // ---------- helpers ----------
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function esc(s){ return (s||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  function fmtDate(d){ return pad(d.getDate()) + '/' + pad(d.getMonth()+1); }
+  function addDays(date, n){ const d = new Date(date); d.setDate(d.getDate()+n); return d; }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // ---------- storage ----------
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      state.weeks = raw ? JSON.parse(raw) : [];
+    }catch(e){ state.weeks = []; }
+  }
+  function saveData(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.weeks));
+    }catch(e){ showToast('Não foi possível guardar.'); }
+  }
+
+  // ---------- navigation ----------
+  function goto(view){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+view).classList.add('active');
+    document.querySelectorAll('nav.bottombar > button[data-nav]').forEach(b=>{
+      b.classList.toggle('active', b.dataset.nav === view);
+    });
+    if(view === 'semana') renderSemanaAtual();
+    if(view === 'historico') renderHistorico();
+    window.scrollTo(0,0);
+  }
+
+  // ---------- week creation ----------
+  function createWeek(monthLabel, startDateStr, copyFromId){
+    const start = new Date(startDateStr + 'T00:00:00');
+    const sourceWeek = copyFromId ? state.weeks.find(w=>w.id===copyFromId) : null;
+    const days = [];
+    for(let i=0;i<7;i++){
+      const d = addDays(start, i);
+      const src = sourceWeek ? sourceWeek.days[i] : null;
+      days.push({
+        dayName: DAY_NAMES[i],
+        date: fmtDate(d),
+        isFolga: src ? src.isFolga : false,
+        times: src ? [...src.times] : []
+      });
+    }
+    const week = {
+      id: uid(),
+      monthLabel: monthLabel || 'Semana',
+      startDate: startDateStr,
+      days,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    state.weeks.push(week);
+    state.currentWeekId = week.id;
+    saveData();
+  }
+
+  function getCurrentWeek(){
+    if(!state.weeks.length) return null;
+    if(state.currentWeekId){
+      const w = state.weeks.find(w=>w.id===state.currentWeekId);
+      if(w) return w;
+    }
+    // pega a mais recente por data de início
+    return [...state.weeks].sort((a,b)=> b.startDate.localeCompare(a.startDate))[0];
+  }
+
+  // ---------- render: semana atual ----------
+  const CHIP_CLASSES = ['c0','c1','c2','c3'];
+
+  function renderSemanaAtual(){
+    const el = document.getElementById('semanaContent');
+    const week = getCurrentWeek();
+
+    if(!week){
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🗓️</div>
+          <div class="t">Nenhuma semana criada</div>
+          <div class="d">Toque no botão laranja + para criar a primeira semana de horários.</div>
+        </div>`;
+      return;
+    }
+    state.currentWeekId = week.id;
+
+    const rows = week.days.map((day, idx) => {
+      let content;
+      if(day.isFolga){
+        content = `<span class="folga-tag">FOLGA 🌴</span>`;
+      } else if(day.times && day.times.length){
+        content = day.times.map((t,i)=>`<span class="time-chip ${CHIP_CLASSES[i%4]}">${esc(t)}</span>`).join('');
+      } else {
+        content = `<span class="day-empty">Toque para definir</span>`;
+      }
+      return `
+        <div class="day-row" data-idx="${idx}">
+          <div class="day-info">
+            <div class="day-name">${esc(day.dayName)}</div>
+            <div class="day-date">${esc(day.date)}</div>
+          </div>
+          <div class="day-content">${content}</div>
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card-wrap">
+        <svg class="magnet-star" viewBox="0 0 24 24" fill="#c7ccd3" stroke="#9aa0a8" stroke-width="0.5"><path d="M12 2l1.9 5.8H20l-4.9 3.6 1.9 5.9-4.9-3.6-4.9 3.6 1.9-5.9L4.1 7.8h6.1z"/></svg>
+        <div class="index-card">
+          <div class="month-badge">${esc(week.monthLabel)}</div>
+          <div class="card-title">Horário de Fernanda</div>
+          ${rows}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn primary" id="shareWeekBtn">📤 Partilhar</button>
+        <button class="icon-btn" id="deleteWeekBtn">🗑️ Apagar semana</button>
+      </div>
+    `;
+
+    el.querySelectorAll('.day-row').forEach(row=>{
+      row.onclick = ()=> openDayEditor(parseInt(row.dataset.idx));
+    });
+    document.getElementById('shareWeekBtn').onclick = ()=> shareWeek(week);
+    document.getElementById('deleteWeekBtn').onclick = ()=> deleteWeek(week.id);
+  }
+
+  // ---------- editar dia ----------
+  function openDayEditor(idx){
+    const week = getCurrentWeek();
+    if(!week) return;
+    state.editingDayIndex = idx;
+    const day = week.days[idx];
+    state.editingFolga = day.isFolga;
+    state.editingTimes = [...(day.times||[])];
+
+    document.getElementById('modalDayTitle').textContent = day.dayName + '-feira';
+    document.getElementById('modalDayDate').textContent = day.date;
+    updateFolgaToggleUI();
+    renderTimeList();
+    document.getElementById('dayModal').classList.add('active');
+  }
+
+  function updateFolgaToggleUI(){
+    const workBtn = document.getElementById('setWorkBtn');
+    const folgaBtn = document.getElementById('setFolgaBtn');
+    workBtn.classList.toggle('active-work', !state.editingFolga);
+    folgaBtn.classList.toggle('active-folga', state.editingFolga);
+    document.getElementById('timesSection').style.display = state.editingFolga ? 'none' : 'block';
+  }
+
+  function renderTimeList(){
+    const list = document.getElementById('timeList');
+    list.innerHTML = state.editingTimes.map((t,i)=>`
+      <div class="time-row" data-idx="${i}">
+        <input type="time" value="${esc(t)}">
+        <button type="button" class="rm" data-idx="${i}">✕</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('input[type=time]').forEach(inp=>{
+      inp.onchange = ()=>{
+        const i = parseInt(inp.closest('.time-row').dataset.idx);
+        state.editingTimes[i] = inp.value;
+      };
+    });
+    list.querySelectorAll('.rm').forEach(btn=>{
+      btn.onclick = ()=>{
+        state.editingTimes.splice(parseInt(btn.dataset.idx),1);
+        renderTimeList();
+      };
+    });
+  }
+
+  function closeDayModal(){
+    document.getElementById('dayModal').classList.remove('active');
+  }
+
+  function saveDayEdit(){
+    const week = getCurrentWeek();
+    if(!week || state.editingDayIndex === null) return;
+    const day = week.days[state.editingDayIndex];
+    day.isFolga = state.editingFolga;
+    day.times = state.editingFolga ? [] : state.editingTimes.filter(t=>t);
+    week.updatedAt = Date.now();
+    saveData();
+    closeDayModal();
+    renderSemanaAtual();
+    showToast('Horário guardado.');
+  }
+
+  // ---------- partilhar ----------
+  function buildShareText(week){
+    let txt = `📅 Horário de Fernanda — ${week.monthLabel}\n\n`;
+    week.days.forEach(day=>{
+      txt += `${day.dayName} (${day.date}): `;
+      if(day.isFolga) txt += 'Folga 🌴';
+      else if(day.times && day.times.length) txt += day.times.join(', ');
+      else txt += '—';
+      txt += '\n';
+    });
+    return txt;
+  }
+
+  async function shareWeek(week){
+    const text = buildShareText(week);
+    if(navigator.share){
+      try{
+        await navigator.share({ title: 'Horário de Fernanda', text });
+        return;
+      }catch(e){ /* utilizador cancelou ou falhou, tenta fallback */ }
+    }
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast('Copiado! Cole numa conversa para enviar.');
+    }catch(e){
+      showToast('Não foi possível partilhar automaticamente.');
+    }
+  }
+
+  // ---------- apagar semana ----------
+  function deleteWeek(id){
+    state.weeks = state.weeks.filter(w=>w.id!==id);
+    state.currentWeekId = null;
+    saveData();
+    renderSemanaAtual();
+    showToast('Semana apagada.');
+  }
+
+  // ---------- histórico ----------
+  function renderHistorico(){
+    const el = document.getElementById('historicoList');
+    if(!state.weeks.length){
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📂</div>
+          <div class="t">Sem semanas guardadas</div>
+          <div class="d">As semanas que criar vão aparecer aqui.</div>
+        </div>`;
+      return;
+    }
+    const sorted = [...state.weeks].sort((a,b)=> b.startDate.localeCompare(a.startDate));
+    el.innerHTML = sorted.map(w=>{
+      const end = fmtDate(addDays(new Date(w.startDate+'T00:00:00'),6));
+      return `
+      <div class="week-summary" data-id="${w.id}">
+        <div class="mini-badge">${esc(w.monthLabel)}</div>
+        <div class="info">
+          <div class="t">${esc(w.days[0].date)} — ${esc(end)}</div>
+          <div class="d">${w.days.filter(d=>d.isFolga).length} folga(s)</div>
+        </div>
+        <div class="week-del" data-id="${w.id}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6h16z"/></svg>
+        </div>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('.week-summary').forEach(row=>{
+      row.onclick = (e)=>{
+        if(e.target.closest('.week-del')) return;
+        state.currentWeekId = row.dataset.id;
+        goto('semana');
+      };
+    });
+    el.querySelectorAll('.week-del').forEach(btn=>{
+      btn.onclick = (e)=>{
+        e.stopPropagation();
+        deleteWeek(btn.dataset.id);
+        renderHistorico();
+      };
+    });
+  }
+
+  // ---------- form nova semana ----------
+  function openForm(){
+    document.getElementById('fMes').value = '';
+    document.getElementById('fDataInicio').value = '';
+    goto('form');
+  }
+
+  // ---------- wire up ----------
+  function bindEvents(){
+    document.querySelectorAll('[data-nav]').forEach(el=>{
+      el.addEventListener('click', ()=> goto(el.dataset.nav));
+    });
+    document.getElementById('fabAdd').onclick = openForm;
+
+    document.getElementById('criarSemanaBtn').onclick = ()=>{
+      const mes = document.getElementById('fMes').value.trim();
+      const data = document.getElementById('fDataInicio').value;
+      if(!mes){ showToast('Escreva o nome do mês.'); return; }
+      if(!data){ showToast('Escolha a data de início.'); return; }
+      createWeek(mes, data, null);
+      goto('semana');
+      showToast('Semana criada!');
+    };
+
+    document.getElementById('copiarSemanaBtn').onclick = ()=>{
+      const mes = document.getElementById('fMes').value.trim();
+      const data = document.getElementById('fDataInicio').value;
+      if(!mes){ showToast('Escreva o nome do mês.'); return; }
+      if(!data){ showToast('Escolha a data de início.'); return; }
+      const last = getCurrentWeek();
+      createWeek(mes, data, last ? last.id : null);
+      goto('semana');
+      showToast(last ? 'Semana criada com os horários copiados!' : 'Semana criada!');
+    };
+
+    document.getElementById('setWorkBtn').onclick = ()=>{ state.editingFolga = false; updateFolgaToggleUI(); };
+    document.getElementById('setFolgaBtn').onclick = ()=>{ state.editingFolga = true; updateFolgaToggleUI(); };
+    document.getElementById('addTimeBtn').onclick = ()=>{ state.editingTimes.push(''); renderTimeList(); };
+    document.getElementById('saveDayBtn').onclick = saveDayEdit;
+    document.getElementById('closeDayBtn').onclick = closeDayModal;
+    document.getElementById('dayModal').addEventListener('click', (e)=>{
+      if(e.target.id === 'dayModal') closeDayModal();
+    });
+  }
+
+  // ---------- service worker (offline) ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(()=>{});
+    });
+  }
+
+  // ---------- init ----------
+  function init(){
+    loadData();
+    bindEvents();
+    renderSemanaAtual();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
